@@ -1,0 +1,41 @@
+================================================================
+Network Outage Diagnosis Report
+================================================================
+Mode: DEMONSTRATION (fictional data, no network traffic sent)
+High-latency threshold: 100 ms
+
+[PASS] Gateway Router (192.168.1.1)
+  Ping:       Success, latency 2.0 ms
+  DNS:        router.local resolved to 192.168.1.1
+  Finding:    Connectivity, latency, and DNS look healthy.
+  Action:     No action needed. Keep monitoring.
+
+[PASS] Office Workstation (192.168.1.25)
+  Ping:       Success, latency 8.0 ms
+  DNS:        workstation.local resolved to 192.168.1.25
+  Finding:    Connectivity, latency, and DNS look healthy.
+  Action:     No action needed. Keep monitoring.
+
+[WARNING] Network Printer (192.168.1.40)
+  Ping:       Success, latency 186.0 ms
+  DNS:        printer.local resolved to 192.168.1.40
+  Finding:    Latency is 186.0 ms, above the 100 ms threshold.
+  Action:     Check for network congestion, weak Wi-Fi signal, or a busy device. Try again at a quieter time to see if latency improves.
+
+[FAIL] File Server (192.168.1.10)
+  Ping:       No response
+  DNS:        fileserver.local resolved to 192.168.1.10
+  Finding:    No response to ICMP ping.
+  Action:     Check that the device is powered on and connected to the network (cable or Wi-Fi), then verify its IP address. Note: some devices block ICMP, so a failed ping alone does not prove the device is offline.
+
+[FAIL] Cloud Email Service (203.0.113.25)
+  Ping:       Success, latency 42.0 ms
+  DNS:        Could not resolve mail.example.com
+  Finding:    DNS resolution failed.
+  Action:     Check the DNS server settings on the device and confirm the hostname is spelled correctly. If other names also fail, the DNS server or internet connection may be the problem.
+
+----------------------------------------------------------------
+Summary: 2 PASS, 1 WARNING, 2 FAIL out of 5 device(s)
+Overall network health: FAIL
+
+Note: a failed ping does not necessarily mean a device is offline, because ICMP traffic may be blocked by the device or a firewall. These checks suggest where to investigate first; they do not prove the definitive root cause of an outage.

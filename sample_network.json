@@ -1,0 +1,61 @@
+{
+    "description": "Fictional small-business network inventory used for demonstration mode. All names, addresses, and results are made up. In live mode, replace these entries with devices you are authorized to test.",
+    "devices": [
+        {
+            "demo": {
+                "dns_success": true,
+                "latency_ms": 2.0,
+                "ping_success": true,
+                "resolved_ip": "192.168.1.1"
+            },
+            "dns_name": "router.local",
+            "host": "192.168.1.1",
+            "name": "Gateway Router"
+        },
+        {
+            "demo": {
+                "dns_success": true,
+                "latency_ms": 8.0,
+                "ping_success": true,
+                "resolved_ip": "192.168.1.25"
+            },
+            "dns_name": "workstation.local",
+            "host": "192.168.1.25",
+            "name": "Office Workstation"
+        },
+        {
+            "demo": {
+                "dns_success": true,
+                "latency_ms": 186.0,
+                "ping_success": true,
+                "resolved_ip": "192.168.1.40"
+            },
+            "dns_name": "printer.local",
+            "host": "192.168.1.40",
+            "name": "Network Printer"
+        },
+        {
+            "demo": {
+                "dns_success": true,
+                "latency_ms": null,
+                "ping_success": false,
+                "resolved_ip": "192.168.1.10"
+            },
+            "dns_name": "fileserver.local",
+            "host": "192.168.1.10",
+            "name": "File Server"
+        },
+        {
+            "demo": {
+                "dns_success": false,
+                "latency_ms": 42.0,
+                "ping_success": true,
+                "resolved_ip": null
+            },
+            "dns_name": "mail.example.com",
+            "host": "203.0.113.25",
+            "name": "Cloud Email Service"
+        }
+    ],
+    "latency_threshold_ms": 100
+}

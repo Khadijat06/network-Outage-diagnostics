@@ -41,6 +41,36 @@ def validate_host(host):
     return host
 
 
+def validate_demo_data(device):
+    """Check the optional fictional "demo" results for one device.
+
+    Without this, a typo such as "latency_ms": "fast" would crash the
+    program later instead of producing a clear error message.
+    """
+    demo = device.get("demo")
+    if demo is None:
+        return
+    if not isinstance(demo, dict):
+        raise ValueError(f'Demo data for {device["name"]} must be an object.')
+    for field in ("ping_success", "dns_success"):
+        if field in demo and demo[field] is not None and not isinstance(
+            demo[field], bool
+        ):
+            raise ValueError(
+                f'Demo "{field}" for {device["name"]} must be true or false.'
+            )
+    latency = demo.get("latency_ms")
+    if latency is not None and (
+        isinstance(latency, bool)
+        or not isinstance(latency, (int, float))
+        or latency < 0
+    ):
+        raise ValueError(
+            f'Demo "latency_ms" for {device["name"]} must be a '
+            "non-negative number."
+        )
+
+
 def load_inventory(inventory_path):
     """Load and validate the JSON inventory / demonstration data.
 
@@ -69,11 +99,17 @@ def load_inventory(inventory_path):
         device["host"] = validate_host(device["host"])
         if device.get("dns_name"):
             device["dns_name"] = validate_host(device["dns_name"])
+        validate_demo_data(device)
 
     threshold = data.get(
         "latency_threshold_ms", DEFAULT_LATENCY_THRESHOLD_MS
     )
-    if not isinstance(threshold, (int, float)) or threshold <= 0:
+    # bool is a subclass of int in Python, so exclude it explicitly.
+    if (
+        isinstance(threshold, bool)
+        or not isinstance(threshold, (int, float))
+        or threshold <= 0
+    ):
         raise ValueError("latency_threshold_ms must be a positive number.")
     data["latency_threshold_ms"] = float(threshold)
     return data
@@ -94,6 +130,23 @@ def parse_ping_latency(ping_output):
         return None
 
 
+def build_ping_command(host, timeout_seconds=2, system_name=None):
+    """Build the ping command for the current operating system.
+
+    The timeout flag differs by system: Windows (-w) and macOS (-W)
+    expect milliseconds, while Linux (-W) expects seconds.
+    """
+    system_name = (system_name or platform.system()).lower()
+    if system_name == "windows":
+        # -n = number of echo requests, -w = timeout in milliseconds.
+        return ["ping", "-n", "1", "-w", str(timeout_seconds * 1000), host]
+    if system_name == "darwin":  # macOS
+        # -c = count, -W = timeout in milliseconds.
+        return ["ping", "-c", "1", "-W", str(timeout_seconds * 1000), host]
+    # Linux and similar: -c = count, -W = timeout in seconds.
+    return ["ping", "-c", "1", "-W", str(timeout_seconds), host]
+
+
 def ping_host(host, timeout_seconds=2):
     """Ping one host once. Return (success, latency_ms_or_None).
 
@@ -101,13 +154,7 @@ def ping_host(host, timeout_seconds=2):
     needed and the same code works on Windows, Linux, and macOS.
     """
     host = validate_host(host)
-    if platform.system().lower() == "windows":
-        # -n = number of echo requests, -w = timeout in milliseconds.
-        command = ["ping", "-n", "1", "-w", str(timeout_seconds * 1000), host]
-    else:
-        # -c = count, -W = timeout in seconds (Linux; macOS uses ms for
-        # -W, but a small value still behaves as a short wait there).
-        command = ["ping", "-c", "1", "-W", str(timeout_seconds), host]
+    command = build_ping_command(host, timeout_seconds)
 
     try:
         completed = subprocess.run(

@@ -192,7 +192,7 @@ Test scenarios cover:
   devices without a host, and an empty device list.
 - Demonstration mode end to end, including the summary counts.
 
-**Verified results:** all 20 automated tests pass, and demonstration mode was
+**Verified results:** all 22 automated tests pass, and demonstration mode was
 run to generate `sample_output.txt` (2 PASS, 1 WARNING, 2 FAIL out of
 5 fictional devices). Live-mode results will vary by network and are not
 claimed here.

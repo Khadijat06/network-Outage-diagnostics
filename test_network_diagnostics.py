@@ -88,6 +88,22 @@ class TestPingHost(unittest.TestCase):
         self.assertFalse(success)
         self.assertIsNone(latency)
 
+    def test_ping_command_timeout_units_per_operating_system(self):
+        # Windows and macOS expect the timeout in milliseconds;
+        # Linux expects seconds.
+        self.assertEqual(
+            nd.build_ping_command("192.168.1.1", 2, "Windows"),
+            ["ping", "-n", "1", "-w", "2000", "192.168.1.1"],
+        )
+        self.assertEqual(
+            nd.build_ping_command("192.168.1.1", 2, "Darwin"),
+            ["ping", "-c", "1", "-W", "2000", "192.168.1.1"],
+        )
+        self.assertEqual(
+            nd.build_ping_command("192.168.1.1", 2, "Linux"),
+            ["ping", "-c", "1", "-W", "2", "192.168.1.1"],
+        )
+
     def test_invalid_host_is_rejected(self):
         with self.assertRaises(ValueError):
             nd.ping_host("192.168.1.1; rm -rf /")
@@ -156,6 +172,21 @@ class TestLoadInventory(unittest.TestCase):
 
     def test_device_without_host_is_rejected(self):
         path = self.write_inventory({"devices": [{"name": "Router"}]})
+        with self.assertRaises(ValueError):
+            nd.load_inventory(path)
+
+    def test_invalid_demo_latency_is_rejected(self):
+        path = self.write_inventory(
+            {
+                "devices": [
+                    {
+                        "name": "Router",
+                        "host": "192.168.1.1",
+                        "demo": {"ping_success": True, "latency_ms": "fast"},
+                    }
+                ]
+            }
+        )
         with self.assertRaises(ValueError):
             nd.load_inventory(path)
 
